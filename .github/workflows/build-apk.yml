@@ -1,0 +1,54 @@
+name: HTMJ Studio APK クラウド自動ビルド
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # スマホから手動ボタンでいつでもビルド可能
+
+jobs:
+  build-apk:
+    name: Android APK 自動ビルド
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: リポジトリの取得
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 のセットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Java JDK 17 のセットアップ
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK の確認・環境変数設定
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+
+      - name: 依存パッケージのインストール
+        run: |
+          npm ci || npm install
+
+      - name: Capacitor Webアセット同期
+        run: |
+          npx cap sync android
+
+      - name: Gradle 実行権限の付与
+        run: |
+          chmod +x android/gradlew
+
+      - name: Android APK のビルド (Debug)
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: ビルド済み APK のアップロード (成果物)
+        uses: actions/upload-artifact@v4
+        with:
+          name: HTMJ-Studio-app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
