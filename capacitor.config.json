@@ -1,0 +1,6 @@
+{
+  "appId": "com.htmj.studio",
+  "appName": "HTMJ Studio",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
